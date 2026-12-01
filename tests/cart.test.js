@@ -81,14 +81,19 @@ describe('cart quantity integration', () => {
     expect(wrapper.find('#totalPrice').text()).toBe(String(2999 * 6 + 8999 * 3));
   });
 
-  it('preserves removal at zero and can add the product again', async () => {
+  it('confirms removal at zero and can add the product again', async () => {
     await wrapper.find('.quantity-input').setValue('0');
+    expect(wrapper.findAll('.cart-item')).toHaveLength(1);
+    document.querySelector('.dialog-confirm').click();
+    await nextTick();
     expect(wrapper.findAll('.cart-item')).toHaveLength(0);
     expect(wrapper.find('#totalPrice').text()).toBe('0');
     expect(wrapper.find('#cartCount').text()).toBe('0');
     await wrapper.find('.add-to-cart-btn').trigger('click');
     expect(wrapper.find('.quantity-input').element.value).toBe('1');
     await wrapper.find('.quantity-btn').trigger('click');
+    document.querySelector('.dialog-confirm').click();
+    await nextTick();
     expect(wrapper.findAll('.cart-item')).toHaveLength(0);
   });
 });

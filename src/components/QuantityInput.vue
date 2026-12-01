@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 
 const quantity = defineModel({ type: Number, required: true });
 const props = defineProps({
@@ -21,15 +21,21 @@ function parsedDraft() {
 
 function commit() {
   const value = parsedDraft();
-  if (value !== null) quantity.value = value;
-  draft.value = String(value ?? quantity.value);
+  if (value !== null) publish(value);
+  else draft.value = String(quantity.value);
+}
+
+function publish(value) {
+  draft.value = String(value);
+  quantity.value = value;
+  // A parent may defer a change until confirmation (for example, removal at 0).
+  nextTick(() => { draft.value = String(quantity.value); });
 }
 
 function adjust(direction) {
   const current = parsedDraft() ?? quantity.value;
   const next = Math.min(props.max, Math.max(props.min, current + direction * props.step));
-  draft.value = String(next);
-  quantity.value = next;
+  publish(next);
 }
 </script>
 

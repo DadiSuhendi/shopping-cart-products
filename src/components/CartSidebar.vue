@@ -1,12 +1,14 @@
 <script setup>
 import CartItem from './CartItem.vue';
+import CartSummary from './CartSummary.vue';
 
 defineProps({
   open: Boolean,
   items: { type: Array, required: true },
+  totalQuantity: { type: Number, required: true },
   totalPrice: { type: Number, required: true },
 });
-defineEmits(['close', 'checkout', 'update-quantity']);
+defineEmits(['close', 'checkout', 'update-quantity', 'remove']);
 </script>
 
 <template>
@@ -18,15 +20,17 @@ defineEmits(['close', 'checkout', 'update-quantity']);
     <div id="cartItems">
       <p v-if="!items.length" class="empty-cart">購物車是空的</p>
       <CartItem v-for="item in items" :key="item.product.id" :item="item"
+        @remove="$emit('remove', $event)"
         @update-quantity="(id, quantity) => $emit('update-quantity', id, quantity)" />
     </div>
     <div class="cart-total">
-      <div class="total-price">總計: NT$ <span id="totalPrice">{{ totalPrice }}</span></div>
-      <button type="button" class="checkout-btn" @click="$emit('checkout')">結帳</button>
+      <CartSummary :total-quantity="totalQuantity" :total-price="totalPrice" />
+      <button type="button" class="checkout-btn" :disabled="!items.length" @click="$emit('checkout')">結帳</button>
     </div>
   </aside>
 </template>
 
 <style scoped>
 .empty-cart { text-align: center; color: #999; margin-top: 50px; }
+.checkout-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>
